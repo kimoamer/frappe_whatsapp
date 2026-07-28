@@ -1,6 +1,6 @@
 """Run on each event."""
 import frappe
-
+import re
 from frappe.core.doctype.server_script.server_script_utils import EVENT_MAP
 
 
