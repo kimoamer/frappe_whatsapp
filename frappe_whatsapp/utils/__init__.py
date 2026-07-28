@@ -177,8 +177,51 @@ def get_whatsapp_account(phone_id=None, account_type='incoming'):
     return None
 
 def format_number(number):
-    """Format number."""
-    if number.startswith("+"):
-        number = number[1 : len(number)]
+    """
+    Convert phone number to WhatsApp international format.
 
+    Examples:
+        +201001234567  -> 201001234567
+        00201001234567 -> 201001234567
+        201001234567   -> 201001234567
+        01001234567    -> 201001234567
+        1001234567     -> 201001234567
+    """
+    if not number:
+        return number
+
+    country_code = str(
+        frappe.conf.get("whatsapp_default_country_code") or "20"
+    ).strip().lstrip("+")
+
+    raw_number = str(number).strip()
+
+    # Keep digits only: remove spaces, brackets and dashes.
+    number = re.sub(r"\D", "", raw_number)
+
+    if not number:
+        return number
+
+    # Already entered using +country code.
+    if raw_number.startswith("+"):
+        return number
+
+    # Convert 0020... to 20...
+    if number.startswith("00"):
+        return number[2:]
+
+    # Already contains the configured country code.
+    if number.startswith(country_code):
+        return number
+
+    # Egyptian/local format: 010... -> 2010...
+    if number.startswith("0"):
+        return f"{country_code}{number[1:]}"
+
+    # Egyptian mobile without leading zero: 100... -> 20100...
+    if country_code == "20" and len(number) == 10 and number.startswith("1"):
+        return f"{country_code}{number}"
+
+    # Unknown format: leave it unchanged to avoid damaging
+    # numbers that may already belong to another country.
     return number

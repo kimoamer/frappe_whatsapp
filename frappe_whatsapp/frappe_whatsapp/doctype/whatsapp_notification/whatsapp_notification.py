@@ -10,7 +10,7 @@ from frappe.integrations.utils import make_post_request
 from frappe.desk.form.utils import get_pdf_link
 from frappe.utils import add_to_date, nowdate, datetime
 
-from frappe_whatsapp.utils import get_whatsapp_account
+from frappe_whatsapp.utils import get_whatsapp_account, format_number
 
 
 class WhatsAppNotification(Document):
@@ -73,7 +73,7 @@ class WhatsAppNotification(Document):
         for contact in self._contact_list:
             data = {
                 "messaging_product": "whatsapp",
-                "to": self.format_number(contact),
+                "to": format_number(contact),
                 "type": "template",
                 "template": {
                     "name": template.actual_name,
@@ -110,7 +110,7 @@ class WhatsAppNotification(Document):
 
             data = {
                 "messaging_product": "whatsapp",
-                "to": self.format_number(phone_number),
+                "to": format_number(phone_number),
                 "type": "template",
                 "template": {
                     "name": template.actual_name,
